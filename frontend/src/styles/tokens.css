@@ -1,0 +1,45 @@
+:root {
+  /* Core Palette — Approved Practice Desk Design Tokens */
+  --pd-bg: #F7F7F5;
+  --pd-surface: #FFFFFF;
+  --pd-surface-subtle: #FAF9F6;
+  --pd-text-primary: #17243B;
+  --pd-text-secondary: #737985;
+  --pd-accent: #4F46E5;
+  --pd-accent-hover: #4338CA;
+  --pd-accent-soft: #EEF2FF;
+  --pd-border: #E9E7E1;
+  --pd-border-strong: #D8D5CD;
+
+  /* Semantic Status Colors (Restrained Enterprise Light Theme) */
+  --pd-status-ready-bg: #ECFDF5;
+  --pd-status-ready-text: #047857;
+  --pd-status-ready-border: #A7F3D0;
+
+  --pd-status-processing-bg: #EEF2FF;
+  --pd-status-processing-text: #4338CA;
+  --pd-status-processing-border: #C7D2FE;
+
+  --pd-status-queued-bg: #F3F4F6;
+  --pd-status-queued-text: #4B5563;
+  --pd-status-queued-border: #E5E7EB;
+
+  --pd-status-warning-bg: #FFFBEB;
+  --pd-status-warning-text: #B45309;
+  --pd-status-warning-border: #FDE68A;
+
+  --pd-status-failed-bg: #FEF2F2;
+  --pd-status-failed-text: #B91C1C;
+  --pd-status-failed-border: #FECACA;
+
+  /* Layout Dimensions */
+  --pd-sidebar-width: 248px;
+  --pd-topbar-height: 64px;
+
+  /* Shape & Elevation */
+  --pd-radius-card: 12px;
+  --pd-radius-control: 8px;
+  --pd-shadow-subtle: 0 1px 2px rgba(23, 36, 59, 0.04);
+  --pd-shadow-card: 0 1px 3px rgba(23, 36, 59, 0.05), 0 1px 2px rgba(23, 36, 59, 0.03);
+  --pd-shadow-modal: 0 16px 36px rgba(23, 36, 59, 0.14), 0 4px 12px rgba(23, 36, 59, 0.06);
+}
