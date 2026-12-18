@@ -98,13 +98,19 @@ export function DashboardPage({
 
         const structured = detail.extracted_data.structured_data;
 
-        const flaggedFields = Object.values(
-          structured.fields ?? {}
-        ).filter((field) => field.review_required).length;
+        
+        const fields = Object.values(structured.fields ?? {});
+        const flaggedFields = fields.filter(
+          (field) => field != null && field.review_required === true
+        ).length;
 
-        const flaggedItems = (
-          structured.line_items ?? []
-        ).filter((item) => item.review_required).length;
+        const lineItems = Array.isArray(structured.line_items)
+          ? structured.line_items
+          : [];
+
+        const flaggedItems = lineItems.filter(
+          (item) => item != null && item.review_required === true
+        ).length;
 
         return total + flaggedFields + flaggedItems;
       }, 0);
