@@ -322,9 +322,7 @@ Evaluation documents distinguish demonstrated behavior from scenarios that still
 **GitHub Repository:**  
 https://github.com/TanishaKathpal/practice-desk
 
-**Live Demo:** To be added after deployment.
-
-**Reviewer Credentials:** To be provided after deployment, using a dedicated demo account.
+**Live Demo:** https://practice-desk-frontend.vercel.app/
 
 ---
 
