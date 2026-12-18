@@ -4,7 +4,6 @@ import {
   getDocument,
   saveDocumentCorrections,
   type DocumentDetail,
-  type ExtractedField,
 } from "@/lib/documents";
 
 interface ExtractionReviewPageProps {
@@ -28,8 +27,7 @@ export default function ExtractionReviewPage({
   documentId,
   onBack,
 }: ExtractionReviewPageProps) {
-  const [document, setDocument] =
-    React.useState<DocumentDetail | null>(null);
+  const [document, setDocument] = React.useState<DocumentDetail | null>(null);
   const [values, setValues] = React.useState<Record<string, string>>({});
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
@@ -48,14 +46,13 @@ export default function ExtractionReviewPage({
       const initialValues: Record<string, string> = {};
 
       Object.entries(fields).forEach(([key, field]) => {
-        initialValues[key] = field.value ?? "";
+        if (field) initialValues[key] = field.value ?? "";
       });
 
       setValues(initialValues);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to load document."
-      );
+      setError(err instanceof Error ? err.message : "Unable to load document.");
+      setDocument(null);
     } finally {
       setLoading(false);
     }
@@ -89,29 +86,18 @@ export default function ExtractionReviewPage({
         return;
       }
 
-      await saveDocumentCorrections(
-        clientId,
-        documentId,
-        corrections
-      );
-
+      await saveDocumentCorrections(clientId, documentId, corrections);
       setSuccess("Corrections saved successfully.");
       await loadDocument();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Unable to save corrections."
-      );
+      setError(err instanceof Error ? err.message : "Unable to save corrections.");
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return (
-      <div className="py-16 text-center text-sm text-slate-500">
-        Loading extraction details...
-      </div>
-    );
+    return <div className="py-16 text-center text-sm text-slate-500">Loading extraction details...</div>;
   }
 
   if (!document) {
@@ -120,20 +106,24 @@ export default function ExtractionReviewPage({
         <button onClick={onBack} className="text-sm text-indigo-600">
           ← Back to documents
         </button>
-        <p className="text-sm text-red-600">
-          {error || "Document not found."}
-        </p>
+        <p className="text-sm text-red-600">{error || "Document not found."}</p>
       </div>
     );
   }
 
   const structured = document.extracted_data?.structured_data;
   const fields = structured?.fields ?? {};
-  const lineItems = structured?.line_items ?? [];
+  const lineItems = Array.isArray(structured?.line_items)
+    ? structured.line_items.filter((item) => item != null)
+    : [];
   const extractedText = document.extracted_data?.text ?? "";
 
-  const flaggedCount = Object.values(fields).filter(
-    (field) => field.review_required
+  const validFields = Object.entries(fields).filter(
+    ([, field]) => field != null
+  );
+
+  const flaggedCount = validFields.filter(
+    ([, field]) => field.review_required === true
   ).length;
 
   return (
@@ -146,9 +136,7 @@ export default function ExtractionReviewPage({
           >
             ← Back to documents
           </button>
-          <h1 className="text-2xl font-semibold text-slate-900">
-            Extraction Review
-          </h1>
+          <h1 className="text-2xl font-semibold text-slate-900">Extraction Review</h1>
           <p className="mt-1 break-all text-sm text-slate-500">
             {document.original_filename}
           </p>
@@ -186,7 +174,7 @@ export default function ExtractionReviewPage({
             <div className="rounded-xl border border-slate-200 bg-white p-4">
               <p className="text-xs text-slate-500">Extracted fields</p>
               <p className="mt-1 text-2xl font-semibold text-slate-900">
-                {Object.keys(fields).length}
+                {validFields.length}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -206,9 +194,7 @@ export default function ExtractionReviewPage({
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-semibold text-slate-900">
-                  Extracted invoice fields
-                </h2>
+                <h2 className="font-semibold text-slate-900">Extracted invoice fields</h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Verify the values and correct inaccurate information.
                 </p>
@@ -219,24 +205,19 @@ export default function ExtractionReviewPage({
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              {Object.entries(fields).map(([key, field]: [string, ExtractedField]) => (
+              {validFields.map(([key, field]) => (
                 <div key={key}>
                   <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <label
-                      htmlFor={`field-${key}`}
-                      className="text-sm font-medium text-slate-700"
-                    >
+                    <label htmlFor={`field-${key}`} className="text-sm font-medium text-slate-700">
                       {FIELD_LABELS[key] ?? key.replace(/_/g, " ")}
                     </label>
-                    {field.review_required && (
+                    {field.review_required === true && (
                       <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-700">
                         Verify
                       </span>
                     )}
                     {field.corrected && (
-                      <span className="text-xs text-emerald-600">
-                        Corrected
-                      </span>
+                      <span className="text-xs text-emerald-600">Corrected</span>
                     )}
                   </div>
 
@@ -257,7 +238,6 @@ export default function ExtractionReviewPage({
                       Source: Page {field.source_page}
                     </p>
                   )}
-
                   {field.source_text && (
                     <p className="mt-1 rounded bg-slate-50 p-2 text-xs text-slate-500">
                       Evidence: {field.source_text}
@@ -280,18 +260,14 @@ export default function ExtractionReviewPage({
 
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 p-5">
-              <h2 className="font-semibold text-slate-900">
-                Extracted line items
-              </h2>
+              <h2 className="font-semibold text-slate-900">Extracted line items</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Review the extracted item details and their source evidence.
               </p>
             </div>
 
             {lineItems.length === 0 ? (
-              <p className="p-6 text-sm text-slate-500">
-                No line items were detected.
-              </p>
+              <p className="p-6 text-sm text-slate-500">No line items were detected.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -307,18 +283,14 @@ export default function ExtractionReviewPage({
                   <tbody className="divide-y divide-slate-100">
                     {lineItems.map((item, index) => (
                       <tr key={index}>
-                        <td className="px-4 py-3 font-medium text-slate-800">
-                          {item.description}
-                        </td>
+                        <td className="px-4 py-3 font-medium text-slate-800">{item.description}</td>
                         <td className="px-4 py-3">{item.quantity}</td>
                         <td className="px-4 py-3">{item.rate}</td>
                         <td className="px-4 py-3">{item.amount}</td>
                         <td className="px-4 py-3 text-xs text-slate-500">
                           Page {item.source_page}
-                          {item.review_required && (
-                            <span className="ml-1 text-orange-600">
-                              · Verify
-                            </span>
+                          {item.review_required === true && (
+                            <span className="ml-1 text-orange-600">· Verify</span>
                           )}
                         </td>
                       </tr>
@@ -332,9 +304,7 @@ export default function ExtractionReviewPage({
       )}
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">
-          Original extracted text
-        </h2>
+        <h2 className="font-semibold text-slate-900">Original extracted text</h2>
         <p className="mt-1 text-xs text-slate-500">
           OCR output retained for traceability.
         </p>
