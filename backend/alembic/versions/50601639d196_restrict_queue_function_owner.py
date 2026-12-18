@@ -10,7 +10,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # This role can bypass RLS, but only receives access to the jobs table.
     op.execute("""
         DO $$
         BEGIN
@@ -26,7 +25,7 @@ def upgrade() -> None:
     """)
 
     op.execute("""
-        GRANT USAGE ON SCHEMA public TO practice_desk_queue;
+        GRANT USAGE, CREATE ON SCHEMA public TO practice_desk_queue;
     """)
 
     op.execute("""
@@ -34,12 +33,19 @@ def upgrade() -> None:
         TO practice_desk_queue;
     """)
 
-    # Temporarily grant CREATE so PostgreSQL permits ownership transfer.
+    # Current migration user still owns the function here.
+    # Apply function permissions before transferring ownership.
     op.execute("""
-        GRANT CREATE ON SCHEMA public TO practice_desk_queue;
+        REVOKE ALL ON FUNCTION public.claim_next_document_job(TEXT)
+        FROM PUBLIC;
     """)
 
-    # Temporarily grant membership so the migration user can transfer ownership.
+    op.execute("""
+        GRANT EXECUTE ON FUNCTION public.claim_next_document_job(TEXT)
+        TO CURRENT_USER;
+    """)
+
+    # Temporarily grant membership for ownership transfer.
     op.execute("""
         GRANT practice_desk_queue TO CURRENT_USER;
     """)
@@ -49,7 +55,7 @@ def upgrade() -> None:
         OWNER TO practice_desk_queue;
     """)
 
-    # Remove temporary privileges after ownership transfer.
+    # Remove temporary membership and schema creation privilege.
     op.execute("""
         REVOKE practice_desk_queue FROM CURRENT_USER;
     """)
@@ -58,22 +64,20 @@ def upgrade() -> None:
         REVOKE CREATE ON SCHEMA public FROM practice_desk_queue;
     """)
 
-    op.execute("""
-        REVOKE ALL ON FUNCTION public.claim_next_document_job(TEXT)
-        FROM PUBLIC;
-    """)
-
-    # Development access; production worker credentials will be granted separately.
-    op.execute("""
-        GRANT EXECUTE ON FUNCTION public.claim_next_document_job(TEXT)
-        TO CURRENT_USER;
-    """)
-
 
 def downgrade() -> None:
+    # Temporarily grant membership to transfer ownership back.
+    op.execute("""
+        GRANT practice_desk_queue TO CURRENT_USER;
+    """)
+
     op.execute("""
         ALTER FUNCTION public.claim_next_document_job(TEXT)
         OWNER TO CURRENT_USER;
+    """)
+
+    op.execute("""
+        REVOKE practice_desk_queue FROM CURRENT_USER;
     """)
 
     op.execute("""
