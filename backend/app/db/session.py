@@ -55,15 +55,13 @@ def set_transaction_tenant_context(
     *,
     firm_id: uuid.UUID | None = None,
     user_id: uuid.UUID | None = None,
+    client_id: uuid.UUID | None = None,
     apply_rls_role: bool = True,
 ) -> None:
-    """Bind transaction-local PostgreSQL tenant variables and RLS role.
-
-    Uses `set_config(..., true)` (is_local=true) and `SET LOCAL ROLE` so settings
-    automatically reset at transaction end and cannot leak across pooled connections.
-    """
+    """Bind transaction-local PostgreSQL tenant and client context."""
     firm_val = str(firm_id) if firm_id is not None else ""
     user_val = str(user_id) if user_id is not None else ""
+    client_val = str(client_id) if client_id is not None else ""
 
     db.execute(
         text("SELECT set_config('app.current_firm_id', :firm_id, true)"),
@@ -72,6 +70,10 @@ def set_transaction_tenant_context(
     db.execute(
         text("SELECT set_config('app.current_user_id', :user_id, true)"),
         {"user_id": user_val},
+    )
+    db.execute(
+        text("SELECT set_config('app.current_client_id', :client_id, true)"),
+        {"client_id": client_val},
     )
 
     if apply_rls_role:

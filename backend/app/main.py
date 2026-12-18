@@ -1,10 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.assistant import router as assistant_router
 from app.api.auth import router as auth_router
 from app.api.clients import router as clients_router
+from app.api.documents import router as documents_router
 from app.api.firms import router as firms_router
 from app.api.health import router as health_router
+from app.api.jobs import router as jobs_router
 from app.core.config import get_settings
 
 
@@ -17,7 +20,7 @@ def create_app() -> FastAPI:
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
     )
-
+    app.include_router(assistant_router)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -30,6 +33,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(firms_router)
     app.include_router(clients_router)
+    app.include_router(documents_router)
+    app.include_router(jobs_router)
     return app
 
 

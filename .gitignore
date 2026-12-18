@@ -46,3 +46,19 @@ htmlcov/
 # Secrets and keys
 *.pem
 *.key
+
+# Generated Python package metadata
+backend/*.egg-info/
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Accidental Node files in backend
+backend/package.json
+backend/package-lock.json
+
+# Local verification scripts
+backend/check_function.py
+backend/check_roles.py
+backend/test_worker.py
+backend/verify_worker.py

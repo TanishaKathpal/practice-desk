@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import { Sidebar, type NavSectionId } from "@/components/layout/Sidebar";
 import { TopNav, type PreviewViewState } from "@/components/layout/TopNav";
@@ -7,6 +8,9 @@ import type { HealthStatusResponse } from "@/lib/health";
 interface AppShellProps {
   activeSection: NavSectionId;
   activeClient: PreviewClientWorkspace;
+  firmName: string;
+  userName: string;
+  userRole: string;
   health: {
     loading: boolean;
     ok: boolean;
@@ -15,7 +19,11 @@ interface AppShellProps {
   };
   viewState: PreviewViewState;
   onChangeViewState: (state: PreviewViewState) => void;
-  onSelectSection: (item: { id: NavSectionId; label: string; milestoneTag?: string }) => void;
+  onSelectSection: (item: {
+    id: NavSectionId;
+    label: string;
+    milestoneTag?: string;
+  }) => void;
   onOpenClientSwitcher: () => void;
   onOpenUploadModal: () => void;
   children: React.ReactNode;
@@ -24,6 +32,9 @@ interface AppShellProps {
 export function AppShell({
   activeSection,
   activeClient,
+  firmName,
+  userName,
+  userRole,
   health,
   viewState,
   onChangeViewState,
@@ -39,6 +50,9 @@ export function AppShell({
       <Sidebar
         activeSection={activeSection}
         activeClient={activeClient}
+        firmName={firmName}
+        userName={userName}
+        userRole={userRole}
         onSelectSection={onSelectSection}
         onOpenClientSwitcher={onOpenClientSwitcher}
         mobileOpen={mobileOpen}
@@ -48,6 +62,7 @@ export function AppShell({
       <div className="lg:pl-[248px]">
         <TopNav
           activeClient={activeClient}
+          firmName={firmName}
           health={health}
           viewState={viewState}
           onChangeViewState={onChangeViewState}

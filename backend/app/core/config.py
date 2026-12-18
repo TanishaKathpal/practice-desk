@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     app_name: str = "Practice Desk"
     app_env: str = "development"
     app_version: str = "0.1.0"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://localhost:5174"
 
     # Database & RLS
     database_url: str = ""
@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     session_ttl_hours: int = 168
     session_cookie_name: str = "pd_session"
     session_cookie_secure: bool = False
+
+    # Document storage
+    document_storage_dir: str = "../storage/documents"
+    max_upload_size_bytes: int = 20 * 1024 * 1024
+
+    # AI providers
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    groq_api_key: str = ""
+    groq_model: str = "openai/gpt-oss-120b"
 
     model_config = SettingsConfigDict(
         env_file="../.env",

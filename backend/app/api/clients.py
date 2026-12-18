@@ -56,6 +56,7 @@ def _get_firm_workspace_or_403(
             actor_user_id=firm_ctx.auth.user.id,
             client_workspace_id=client_id,
             metadata={"reason": "workspace_not_in_firm"},
+            db=db,
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -194,6 +195,7 @@ def update_client(
         firm_id=firm_ctx.membership.firm_id,
         actor_user_id=firm_ctx.auth.user.id,
         client_workspace_id=workspace.id,
+        db=db,
     )
     return to_client_out(workspace)
 
@@ -319,6 +321,7 @@ def assign_client_member(
         actor_user_id=firm_ctx.auth.user.id,
         client_workspace_id=workspace.id,
         metadata={"target_user_id": str(target_user.id)},
+        db=db,
     )
 
     return ClientAssignmentOut(
@@ -368,5 +371,6 @@ def unassign_client_member(
         actor_user_id=firm_ctx.auth.user.id,
         client_workspace_id=workspace.id,
         metadata={"target_user_id": str(user_id)},
+        db=db,
     )
     return {"status": "unassigned"}

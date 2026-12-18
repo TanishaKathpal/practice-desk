@@ -105,6 +105,7 @@ def signup(
         firm_id=firm.id,
         actor_user_id=user.id,
         metadata={"email": user.email, "firm_name": firm.name},
+        db=db,
     )
     return me_payload
 

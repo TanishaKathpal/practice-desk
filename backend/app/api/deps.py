@@ -221,7 +221,7 @@ def require_client_access(
     firm_ctx: Annotated[FirmContext, Depends(get_active_firm_membership)],
     db: Annotated[Session, Depends(get_db)],
 ) -> ClientContext:
-    """Verify the target client workspace belongs to the active firm and user has access.
+    """Verify target client workspace and bind client-scoped RLS context.
 
     Firm owners and admins can access all workspaces inside their own firm.
     Accountants and client users must have an explicit ClientAssignment row.
@@ -272,6 +272,7 @@ def require_client_access(
                 ClientAssignment.user_id == firm_ctx.auth.user.id,
             )
         )
+
         if assignment is None:
             record_audit_event(
                 action="authz.denied",
@@ -290,6 +291,16 @@ def require_client_access(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You are not assigned to this client workspace.",
             )
+
+    # IMPORTANT: Bind client context for ALL authorized users,
+    # including firm owners and admins.
+    set_transaction_tenant_context(
+        db,
+        firm_id=firm_ctx.membership.firm_id,
+        user_id=firm_ctx.auth.user.id,
+        client_id=workspace.id,
+        apply_rls_role=True,
+    )
 
     return ClientContext(
         auth=firm_ctx.auth,

@@ -98,6 +98,7 @@ def create_firm(
         firm_id=firm.id,
         actor_user_id=auth.user.id,
         metadata={"name": firm.name},
+        db=db,
     )
 
     return FirmOut(
