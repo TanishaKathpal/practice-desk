@@ -1,4 +1,7 @@
+
+import os
 import re
+import shutil
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -6,9 +9,16 @@ import pytesseract
 from PIL import Image
 from pypdf import PdfReader
 
-TESSERACT_PATH = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
 
-pytesseract.pytesseract.tesseract_cmd = str(TESSERACT_PATH)
+# Prefer the executable configured by the deployment environment.
+# Fall back to Windows' local installation when running on Windows.
+TESSERACT_PATH = (
+    os.getenv("TESSERACT_CMD")
+    or shutil.which("tesseract")
+    or r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+)
+
+pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
 
 
 def extract_image(image_path: Path) -> dict:
@@ -134,11 +144,9 @@ def extract_invoice_fields(pages: list[dict]) -> dict:
         ),
     }
 
-    # Flag OCR-sensitive GSTIN values for human verification.
     if fields["gstin"]:
         fields["gstin"]["review_required"] = True
 
-    # Capture simple invoice line items.
     items = []
 
     item_pattern = re.compile(
@@ -173,7 +181,9 @@ def extract_invoice_fields(pages: list[dict]) -> dict:
 
 def build_extraction_result(pages: list[dict], method: str) -> dict:
     """Build raw and structured extraction results."""
-    full_text = "\n\n".join(f"[Page {page['page']}]\n{page['text']}" for page in pages)
+    full_text = "\n\n".join(
+        f"[Page {page['page']}]\n{page['text']}" for page in pages
+    )
 
     return {
         "text": full_text,
