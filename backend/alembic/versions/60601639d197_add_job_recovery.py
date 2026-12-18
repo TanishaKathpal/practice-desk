@@ -1,3 +1,4 @@
+
 """Add stale job recovery and retry handling."""
 
 from alembic import op
@@ -9,7 +10,6 @@ depends_on = None
 
 
 def upgrade() -> None:
-    # Create recovery function.
     op.execute("""
         CREATE OR REPLACE FUNCTION public.recover_stale_document_jobs()
         RETURNS INTEGER
@@ -49,7 +49,11 @@ def upgrade() -> None:
         $$;
     """)
 
-    # Transfer function ownership to restricted queue role.
+    # Temporarily grant schema CREATE permission for ownership transfer.
+    op.execute("""
+        GRANT CREATE ON SCHEMA public TO practice_desk_queue;
+    """)
+
     op.execute("""
         GRANT practice_desk_queue TO CURRENT_USER;
     """)
@@ -63,7 +67,11 @@ def upgrade() -> None:
         REVOKE practice_desk_queue FROM CURRENT_USER;
     """)
 
-    # Restrict function execution.
+    # Remove temporary schema permission.
+    op.execute("""
+        REVOKE CREATE ON SCHEMA public FROM practice_desk_queue;
+    """)
+
     op.execute("""
         REVOKE ALL ON FUNCTION public.recover_stale_document_jobs()
         FROM PUBLIC;
