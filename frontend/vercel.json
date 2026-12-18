@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://practice-desk-api-xouc.onrender.com/api/:path*"
+    }
+  ]
+}
