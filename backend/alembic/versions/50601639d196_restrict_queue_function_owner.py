@@ -1,3 +1,4 @@
+
 """Move queue claim function to a restricted non-login role."""
 
 from alembic import op
@@ -33,6 +34,11 @@ def upgrade() -> None:
         TO practice_desk_queue;
     """)
 
+    # Temporarily grant CREATE so PostgreSQL permits ownership transfer.
+    op.execute("""
+        GRANT CREATE ON SCHEMA public TO practice_desk_queue;
+    """)
+
     # Temporarily grant membership so the migration user can transfer ownership.
     op.execute("""
         GRANT practice_desk_queue TO CURRENT_USER;
@@ -43,8 +49,13 @@ def upgrade() -> None:
         OWNER TO practice_desk_queue;
     """)
 
+    # Remove temporary privileges after ownership transfer.
     op.execute("""
         REVOKE practice_desk_queue FROM CURRENT_USER;
+    """)
+
+    op.execute("""
+        REVOKE CREATE ON SCHEMA public FROM practice_desk_queue;
     """)
 
     op.execute("""
